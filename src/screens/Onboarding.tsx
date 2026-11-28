@@ -23,10 +23,10 @@ const RULES_VISUAL = [
 ]
 /** warga yang ikut menyambut di layar pertama */
 const CROWD: { who: CharacterId; x: number; s: number; d: number }[] = [
-  { who: 'resik', x: -86, s: 0.58, d: 0.15 },
-  { who: 'asih', x: -50, s: 0.66, d: 0.3 },
-  { who: 'tunas', x: 50, s: 0.66, d: 0.45 },
-  { who: 'rt', x: 86, s: 0.58, d: 0.6 },
+  { who: 'resik', x: -111, s: 0.54, d: 0.15 },
+  { who: 'asih', x: -66, s: 0.62, d: 0.3 },
+  { who: 'tunas', x: 66, s: 0.62, d: 0.45 },
+  { who: 'rt', x: 111, s: 0.54, d: 0.6 },
 ]
 const FAIR_PLAY = [
   'Check-in dicek GPS; aplikasi pemalsu lokasi terdeteksi dan ditolak.',

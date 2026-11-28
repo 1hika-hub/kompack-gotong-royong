@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { performances } from './castMotion'
 import { motion, useReducedMotion, useSpring } from 'motion/react'
 import {
   CHARACTERS,
@@ -15,6 +16,7 @@ import {
   shadowSvg,
   smileSvg,
   type CharacterId,
+  type Limb,
   type Rig,
 } from './cast'
 
@@ -26,15 +28,11 @@ export const kompiSvg = (opts: { shadow?: boolean; viewBox?: string; bust?: bool
 
 const Part = ({ html }: { html: string }) => <g dangerouslySetInnerHTML={{ __html: html }} />
 const EASE = [0.22, 1, 0.36, 1] as const
-/**
- * Poros transformasi yang pasti: Motion menghitung titik putar SVG dari kotak isi (50% 50%),
- * jadi isi dibungkus jangkar tak terlihat yang berpusat tepat di titik (x, y).
- */
+// Pindahkan sendi ke (0,0) agar rotasi bebas dari ukuran gambar dan isi grup anak.
 function Pivot({ x, y, children, ...motionProps }: { x: number; y: number; children: ReactNode } & ComponentProps<typeof motion.g>) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <motion.g {...motionProps} style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}>
-        <rect x={-600} y={-600} width={1200} height={1200} fill="none" pointerEvents="none" />
+      <motion.g {...motionProps} style={{ transformBox: 'view-box', originX: 0, originY: 0 }}>
         <g transform={`translate(${-x} ${-y})`}>{children}</g>
       </motion.g>
     </g>
@@ -54,7 +52,7 @@ const onPointer = (e: PointerEvent) => {
     })
 }
 
-function useLook(ref: RefObject<SVGSVGElement | null>, r: Rig, active: boolean, fixed: { x: number; y: number } | null) {
+function useLook(ref: RefObject<SVGGElement | null>, r: Rig, active: boolean, fixed: { x: number; y: number } | null) {
   const max = Math.max(1.8, Math.min(r.eyes.l.w, r.eyes.r.w) - r.eyes.pupil - 0.8)
   const x = useSpring(0, { stiffness: 260, damping: 22 })
   const y = useSpring(0, { stiffness: 260, damping: 22 })
@@ -72,14 +70,13 @@ function useLook(ref: RefObject<SVGSVGElement | null>, r: Rig, active: boolean, 
     const aim = () => {
       const el = ref.current
       if (!el || !pointer) return
-      const b = el.getBoundingClientRect()
-      if (!b.width) return
-      const cx = b.left + (b.width * (r.eyes.l.x + r.eyes.r.x)) / 2 / 200
-      const cy = b.top + (b.height * r.eyes.l.y) / 240
-      const dx = pointer.x - cx
-      const dy = pointer.y - cy
+      const matrix = el.getScreenCTM()
+      if (!matrix || matrix.a * matrix.d === matrix.b * matrix.c) return
+      const target = new DOMPoint(pointer.x, pointer.y).matrixTransform(matrix.inverse())
+      const dx = target.x - (r.eyes.l.x + r.eyes.r.x) / 2
+      const dy = target.y - (r.eyes.l.y + r.eyes.r.y) / 2
       const d = Math.hypot(dx, dy) || 1
-      const k = Math.min(1, d / 160)
+      const k = Math.min(1, d * Math.hypot(matrix.a, matrix.b) / 160)
       x.set((dx / d) * k * max)
       y.set((dy / d) * k * max * 0.8)
     }
@@ -112,22 +109,28 @@ function useLook(ref: RefObject<SVGSVGElement | null>, r: Rig, active: boolean, 
  * Karakter beranimasi: napas, kedip, mata mengikuti jari, aksesori bergoyang.
  * `mood`: hello (melambai), talk (bicara), ready (melompat kecil), celebrate (girang), thinking (berpikir).
  */
-export function Character({ who = 'kompi', mood = 'idle', className = '', look = true }: { who?: CharacterId; mood?: BuddyMood; className?: string; look?: boolean }) {
+export function Character({ who = 'kompi', mood: requestedMood = 'idle', className = '', look = true }: { who?: CharacterId; mood?: BuddyMood; className?: string; look?: boolean }) {
   const reduced = useReducedMotion()
   const still = !!reduced
   const r = RIGS[who]
-  const ref = useRef<SVGSVGElement>(null)
-  const [talking, setTalking] = useState(mood === 'talk')
+  const performance = performances[who]
+  const faceRef = useRef<SVGGElement>(null)
+  const [finished, setFinished] = useState<BuddyMood | null>(null)
   useEffect(() => {
-    if (mood !== 'talk') return setTalking(false)
-    setTalking(true)
-    const t = window.setTimeout(() => setTalking(false), 1700)
-    return () => window.clearTimeout(t)
-  }, [mood])
+    setFinished(null)
+    if (requestedMood === 'idle' || requestedMood === 'thinking') return
+    const duration = { hello: 1800, talk: 1700, ready: 850, celebrate: 3000 }[requestedMood]
+    const timer = window.setTimeout(() => setFinished(requestedMood), duration)
+    return () => window.clearTimeout(timer)
+  }, [requestedMood, who])
+  const mood = finished === requestedMood ? 'idle' : requestedMood
+  const idle = mood === 'idle' && !still
+  const talking = mood === 'talk'
+  const loop = { duration: performance.period, times: [0, 0.24, 0.52, 0.72, 1], repeat: Infinity, ease: 'easeInOut' as const }
 
   const happy = mood === 'celebrate'
   const open = mood === 'hello' || mood === 'ready' || mood === 'celebrate'
-  const eyes = useLook(ref, r, look && !still && !happy, mood === 'thinking' ? { x: -0.8, y: -0.8 } : null)
+  const eyes = useLook(faceRef, r, look && !still && !happy, !still && mood === 'thinking' ? { x: -0.8, y: -0.8 } : null)
 
   const bodyAnim =
     still ? {}
@@ -139,98 +142,107 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
     : mood === 'ready' ? { duration: 0.7, ease: EASE }
     : { duration: 0.5, ease: EASE }
   const headAnim =
-    still ? {}
+    still ? { rotate: 0 }
+    : idle ? { rotate: performance.head }
     : mood === 'thinking' ? { rotate: -8 }
     : mood === 'hello' ? { rotate: [0, 6, -3, 5, 0] }
-    : mood === 'talk' ? { rotate: [0, -3, 3, -2, 0] }
+    : talking ? { rotate: [0, -3, 3, -2, 0] }
     : { rotate: 0 }
-  const sign = r.wave === 'R' ? -1 : 1
-  const waver =
-    still ? {}
-    : mood === 'hello' ? { rotate: [0, 122, 96, 122, 96, 118, 0].map((d) => d * sign) }
-    : mood === 'celebrate' ? { rotate: [0, 128, 108, 128, 108, 128].map((d) => d * sign) }
-    : mood === 'ready' ? { rotate: [0, 70 * sign, 0] }
-    : mood === 'talk' ? { rotate: [0, 38, 20, 34, 0].map((d) => d * sign) }
-    : { rotate: 0 }
-  const other = still ? {} : mood === 'celebrate' ? { rotate: [0, 128, 108, 128, 108, 128].map((d) => -d * sign) } : mood === 'thinking' ? { rotate: -24 * sign } : { rotate: 0 }
-  const armR = r.wave === 'R' ? waver : other
-  const armL = r.wave === 'R' ? other : waver
-  const sc = r.scale ?? 1
-  const armT = mood === 'hello' || mood === 'talk' ? { duration: 1.7, ease: 'easeInOut' as const } : mood === 'celebrate' ? { duration: 1.6, ease: 'easeInOut' as const } : { duration: 0.6, ease: EASE }
-  const browUp = !still && (mood === 'hello' || mood === 'celebrate' || mood === 'ready' || talking)
 
-  const arms = (
-    <>
-      <Pivot x={r.armL.px} y={r.armL.py} animate={armL} transition={armT}>
-        {r.armL.hold && <Part html={r.armL.hold} />}
-        <Part html={r.armL.html} />
+  const wave = performance.wave
+  const greeting = [0, wave, wave * 0.55, wave, wave * 0.65, 0]
+  const lift = r.wave === 'R' ? 1 : -1
+  const freeArm =
+    mood === 'hello' ? greeting
+    : happy ? [0, wave, wave * 0.7, wave, 0]
+    : mood === 'ready' ? [0, wave * 0.45, 0]
+    : talking ? [0, wave * 0.3, wave * 0.1, wave * 0.25, 0]
+    : 0
+  const otherArm = happy ? [0, lift * 10, lift * 6, lift * 10, 0] : 0
+  const armT = idle ? loop : { duration: mood === 'hello' || talking ? 1.65 : happy ? 1.6 : 0.6, ease: 'easeInOut' as const }
+  const sc = r.scale ?? 1
+  const browUp = !still && (mood === 'hello' || happy || mood === 'ready' || talking)
+
+  const arm = (limb: Limb, side: 'L' | 'R') => {
+    const working = side === 'L' ? performance.left : performance.right
+    const rotation = still ? 0 : idle ? working : r.wave === side ? freeArm : otherArm
+    return (
+      <Pivot x={limb.px} y={limb.py} animate={{ rotate: rotation }} transition={armT}>
+        {limb.hold && (limb.grip && performance.prop
+          ? <Pivot x={limb.grip.x} y={limb.grip.y} animate={{ rotate: idle ? performance.prop : 0 }} transition={armT}><Part html={limb.hold} /></Pivot>
+          : <Part html={limb.hold} />)}
+        <Part html={limb.html} />
       </Pivot>
-      <Pivot x={r.armR.px} y={r.armR.py} animate={armR} transition={armT}>
-        {r.armR.hold && <Part html={r.armR.hold} />}
-        <Part html={r.armR.html} />
-      </Pivot>
-    </>
-  )
+    )
+  }
 
   return (
-    <motion.svg ref={ref} viewBox="0 0 200 240" className={`kampung-buddy character character--${who} ${className}`} aria-hidden="true" overflow="visible">
+    <motion.svg data-mood={mood} style={{ '--cast-period': `${performance.period}s` } as CSSProperties} viewBox="0 0 200 240" className={`kampung-buddy character character--${who} ${className}`} aria-hidden="true" overflow="visible">
       <Pivot x={100} y={230} animate={still ? {} : mood === 'celebrate' ? { scale: [1, 0.55, 1, 0.72, 1, 1] } : mood === 'ready' ? { scale: [1, 0.75, 1] } : { scale: 1 }} transition={bodyT}>
         <Part html={shadowSvg} />
       </Pivot>
-      <Pivot x={100} y={232} animate={bodyAnim} transition={bodyT}>
+      {r.ground && <Part html={r.ground} />}
+      <Pivot x={performance.foot} y={232} animate={bodyAnim} transition={bodyT}>
         <g transform={sc === 1 ? undefined : `translate(${100 * (1 - sc)} ${232 * (1 - sc)}) scale(${sc})`}>
-        <Pivot x={100} y={232} animate={still ? {} : { scaleY: [1, 1.018, 1], scaleX: [1, 0.993, 1] }} transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}>
-          {r.back && <Part html={r.back} />}
+        <Pivot x={performance.foot} y={232}
+          animate={idle ? { rotate: performance.lean, scaleY: [1, 0.989, 1.012, 1.006, 1] } : { rotate: 0, scaleY: 1 }}
+          transition={idle ? loop : { duration: still ? 0 : 0.24 }}>
+          {r.back && (r.backPivot
+            ? <Pivot x={r.backPivot.x} y={r.backPivot.y} animate={{ rotate: still ? 0 : [0, 8, -7, -3, 0] }} transition={loop}><Part html={r.back} /></Pivot>
+            : <Part html={r.back} />)}
           <Part html={r.legs} />
-          {!r.armsInFront && arms}
+          {arm(r.armL, 'L')}
+          {!r.rightArmInFront && arm(r.armR, 'R')}
           {r.neck && <Part html={r.neck} />}
           {r.body && <Part html={r.body} />}
-          <Pivot x={r.head.px} y={r.head.py} animate={headAnim} transition={{ duration: mood === 'thinking' ? 0.5 : 1.4, ease: 'easeInOut' }}>
-            {r.head.back && <Part html={r.head.back} />}
-            <Part html={r.head.base} />
-            {happy ? (
-              <Part html={happyEyes(r)} />
-            ) : (
-              <Pivot x={100} y={r.eyes.l.y} animate={still ? {} : { scaleY: [1, 1, 0.08, 1, 1] }} transition={{ duration: 4.4, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}>
-                <Part html={eyeWhite(r)} />
-                <motion.g style={{ x: eyes.x, y: eyes.y }}>
-                  <Part html={pupils(r)} />
+          <Pivot x={r.head.px} y={r.head.py} animate={headAnim} transition={idle ? loop : { duration: still ? 0 : mood === 'thinking' ? 0.5 : 1.4, ease: 'easeInOut' }}>
+            <g ref={faceRef} transform={r.head.placement}>
+              {r.head.back && <Part html={r.head.back} />}
+              <Part html={r.head.base} />
+              {happy ? (
+                <Part html={happyEyes(r)} />
+              ) : (
+                <Pivot x={100} y={r.eyes.l.y} animate={still ? {} : { scaleY: [1, 1, 0.08, 1, 1] }} transition={{ duration: performance.period + 1.2, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}>
+                  <Part html={eyeWhite(r)} />
+                  <motion.g style={{ x: eyes.x, y: eyes.y }}>
+                    <Part html={pupils(r)} />
+                  </motion.g>
+                  {r.eyes.lid && <Part html={lidsSvg(r)} />}
+                </Pivot>
+              )}
+              {r.brows && (
+                <motion.g animate={{ y: browUp ? -4 : mood === 'thinking' ? -2 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
+                  <Part html={browsSvg(r)} />
                 </motion.g>
-                {r.eyes.lid && <Part html={lidsSvg(r)} />}
-              </Pivot>
-            )}
-            {r.brows && (
-              <motion.g animate={{ y: browUp ? -4 : mood === 'thinking' ? -2 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
-                <Part html={browsSvg(r)} />
-              </motion.g>
-            )}
-            {r.nose && <Part html={r.nose} />}
-            {talking && !still ? (
-              <Pivot x={r.mouth.x} y={r.mouth.y - 2} animate={{ scaleY: [0.25, 1, 0.35, 0.9, 0.3, 1, 0.25] }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
-                <Part html={openMouthSvg(r, 0.9)} />
-              </Pivot>
-            ) : open ? (
-              <Pivot x={r.mouth.x} y={r.mouth.y - 2} key={mood} initial={still ? false : { scaleY: 0.2 }} animate={{ scaleY: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }}>
-                <Part html={openMouthSvg(r, happy ? 1.25 : 1)} />
-              </Pivot>
-            ) : mood === 'thinking' ? (
-              <ellipse cx={r.mouth.x + 4} cy={r.mouth.y + 3} rx={4} ry={4.6} fill={MOUTH} />
-            ) : (
-              <Part html={smileSvg(r)} />
-            )}
-            {r.over && <Part html={r.over} />}
-            {r.glasses && <Part html={r.glasses} />}
-            {r.head.top && <Part html={r.head.top} />}
-            {r.sway && (
-              <Pivot x={r.sway.px} y={r.sway.py}
-                animate={still ? {} : mood === 'celebrate' ? { rotate: [0, -r.sway.deg * 2, r.sway.deg * 2, 0] } : { rotate: [-r.sway.deg / 2, r.sway.deg / 2, -r.sway.deg / 2] }}
-                transition={mood === 'celebrate' ? { duration: 0.7, repeat: 2 } : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <Part html={r.sway.html} />
-              </Pivot>
-            )}
+              )}
+              {r.nose && <Part html={r.nose} />}
+              {talking && !still ? (
+                <Pivot x={r.mouth.x} y={r.mouth.y - 2} animate={{ scaleY: [0.25, 1, 0.35, 0.9, 0.3, 1, 0.25] }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
+                  <Part html={openMouthSvg(r, 0.9)} />
+                </Pivot>
+              ) : open ? (
+                <Pivot x={r.mouth.x} y={r.mouth.y - 2} key={mood} initial={still ? false : { scaleY: 0.2 }} animate={{ scaleY: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }}>
+                  <Part html={openMouthSvg(r, happy ? 1.25 : 1)} />
+                </Pivot>
+              ) : mood === 'thinking' ? (
+                <ellipse cx={r.mouth.x + 4} cy={r.mouth.y + 3} rx={4} ry={4.6} fill={MOUTH} />
+              ) : (
+                <Part html={smileSvg(r)} />
+              )}
+              {r.over && <Part html={r.over} />}
+              {r.glasses && <Part html={r.glasses} />}
+              {r.head.top && <Part html={r.head.top} />}
+              {r.sway && (
+                <Pivot x={r.sway.px} y={r.sway.py}
+                  animate={still ? {} : mood === 'celebrate' ? { rotate: [0, -r.sway.deg * 2, r.sway.deg * 2, 0] } : { rotate: [-r.sway.deg / 2, r.sway.deg / 2, -r.sway.deg / 2] }}
+                  transition={mood === 'celebrate' ? { duration: 0.7, repeat: 2 } : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Part html={r.sway.html} />
+                </Pivot>
+              )}
+            </g>
           </Pivot>
-          {r.armsInFront && arms}
+          {r.rightArmInFront && arm(r.armR, 'R')}
         </Pivot>
         </g>
       </Pivot>
