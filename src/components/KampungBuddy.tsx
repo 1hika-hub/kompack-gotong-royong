@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useSpring } from 'motion/react'
 import {
   CHARACTERS,
   INK,
+  MOUTH,
   RIGS,
   browsSvg,
   characterSvg,
@@ -158,6 +159,19 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
   const armT = mood === 'hello' || mood === 'talk' ? { duration: 1.7, ease: 'easeInOut' as const } : mood === 'celebrate' ? { duration: 1.6, ease: 'easeInOut' as const } : { duration: 0.6, ease: EASE }
   const browUp = !still && (mood === 'hello' || mood === 'celebrate' || mood === 'ready' || talking)
 
+  const arms = (
+    <>
+      <Pivot x={r.armL.px} y={r.armL.py} animate={armL} transition={armT}>
+        {r.armL.hold && <Part html={r.armL.hold} />}
+        <Part html={r.armL.html} />
+      </Pivot>
+      <Pivot x={r.armR.px} y={r.armR.py} animate={armR} transition={armT}>
+        {r.armR.hold && <Part html={r.armR.hold} />}
+        <Part html={r.armR.html} />
+      </Pivot>
+    </>
+  )
+
   return (
     <motion.svg ref={ref} viewBox="0 0 200 240" className={`kampung-buddy character character--${who} ${className}`} aria-hidden="true" overflow="visible">
       <Pivot x={100} y={230} animate={still ? {} : mood === 'celebrate' ? { scale: [1, 0.55, 1, 0.72, 1, 1] } : mood === 'ready' ? { scale: [1, 0.75, 1] } : { scale: 1 }} transition={bodyT}>
@@ -168,14 +182,7 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
         <Pivot x={100} y={232} animate={still ? {} : { scaleY: [1, 1.018, 1], scaleX: [1, 0.993, 1] }} transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}>
           {r.back && <Part html={r.back} />}
           <Part html={r.legs} />
-          <Pivot x={r.armL.px} y={r.armL.py} animate={armL} transition={armT}>
-            {r.armL.hold && <Part html={r.armL.hold} />}
-            <Part html={r.armL.html} />
-          </Pivot>
-          <Pivot x={r.armR.px} y={r.armR.py} animate={armR} transition={armT}>
-            {r.armR.hold && <Part html={r.armR.hold} />}
-            <Part html={r.armR.html} />
-          </Pivot>
+          {!r.armsInFront && arms}
           {r.neck && <Part html={r.neck} />}
           {r.body && <Part html={r.body} />}
           <Pivot x={r.head.px} y={r.head.py} animate={headAnim} transition={{ duration: mood === 'thinking' ? 0.5 : 1.4, ease: 'easeInOut' }}>
@@ -207,7 +214,7 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
                 <Part html={openMouthSvg(r, happy ? 1.25 : 1)} />
               </Pivot>
             ) : mood === 'thinking' ? (
-              <ellipse cx={r.mouth.x + 4} cy={r.mouth.y + 3} rx={4} ry={4.6} fill="#3d1418" />
+              <ellipse cx={r.mouth.x + 4} cy={r.mouth.y + 3} rx={4} ry={4.6} fill={MOUTH} />
             ) : (
               <Part html={smileSvg(r)} />
             )}
@@ -223,6 +230,7 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
               </Pivot>
             )}
           </Pivot>
+          {r.armsInFront && arms}
         </Pivot>
         </g>
       </Pivot>
@@ -244,11 +252,11 @@ export function Character({ who = 'kompi', mood = 'idle', className = '', look =
         !still &&
         Array.from({ length: 10 }, (_, i) => {
           const a = (i / 10) * Math.PI * 2 - Math.PI / 2
-          const colors = ['#ffc23d', '#ff6b4a', '#1c82c4', '#2c9a4c', '#d4447a']
+          const colors = ['#efad54', '#da7765', '#688fa4', '#429084', '#bc6474']
           return (
             <motion.path
               key={i}
-              d="M0-8L2.4-2.4L8 0L2.4 2.4L0 8L-2.4 2.4L-8 0L-2.4-2.4Z"
+              d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8Z"
               fill={colors[i % colors.length]}
               initial={{ x: 100, y: 120, scale: 0, opacity: 0 }}
               animate={{ x: 100 + Math.cos(a) * 104, y: 120 + Math.sin(a) * 100, scale: [0, 1.3, 0.8], opacity: [0, 1, 0], rotate: 120 }}

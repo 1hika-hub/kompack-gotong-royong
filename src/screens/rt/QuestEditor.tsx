@@ -108,8 +108,9 @@ export function QuestEditor() {
             <Map3D center={start0} zoom={17.2} threeD={false} territory={group.territory} circle={{ ...pin, radius, bad: !!areaProblem }} onReady={onReady} />
             <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-full" aria-hidden="true">
               <svg width="38" height="48" viewBox="0 0 38 48">
-                <path d="M19 2C9.6 2 3 9 3 17.6 3 28.6 19 46 19 46s16-17.4 16-28.4C35 9 28.4 2 19 2z" fill={areaProblem ? 'var(--color-ink)' : 'var(--color-ink-3)'} stroke="var(--color-card)" strokeWidth="2.5" />
-                <circle cx="19" cy="17.5" r="5.5" fill="var(--color-card)" />
+                <path d="M19 46C15 38 2.7 28 2.7 18.6a16.3 16.3 0 1 1 32.6 0C35.3 28 23 38 19 46Z" fill={areaProblem ? 'var(--color-ink)' : 'var(--color-ink-3)'} stroke="var(--color-card)" strokeWidth="2.5" />
+                <circle cx="19" cy="17.8" r="7.2" fill="var(--color-card)" />
+                <circle cx="19" cy="17.8" r="2.6" fill={areaProblem ? 'var(--color-ink)' : 'var(--color-ink-3)'} />
               </svg>
             </div>
             <p className="mono absolute left-2.5 top-2.5 z-10 rounded-lg bg-ink/75 px-2 py-1 text-[0.8rem] text-white">Geser peta untuk memindahkan titik</p>

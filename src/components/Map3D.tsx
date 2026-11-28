@@ -5,7 +5,7 @@ import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl'
 import { CATS } from '../lib/catalog'
 import { circleRing, ringCenter } from '../lib/geo'
 import type { Category, LatLng, Ring } from '../lib/types'
-import { catIconSvg } from './art'
+import { catIconSvg, checkPath } from './missionSymbols'
 import { RASTER_TILES, VECTOR_URL, kompackStyle, mapPalette } from './mapStyle'
 
 export interface MapPin {
@@ -116,9 +116,9 @@ function maskFC(ring: Ring | null | undefined): GeoJSON.FeatureCollection {
    Penanda digambar GPU bersama peta, jadi tidak tertinggal saat digeser, diputar, atau dimiringkan. */
 
 const WARN_SVG = (ink: string, paper: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M12 3.5 2.8 19.5h18.4z" fill="${ink}"/><path d="M12 9.5v4.6" stroke="${paper}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.3" fill="${paper}"/></svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M10.2 3.8Q12 1 13.8 3.8L22.1 18Q23.4 20.6 20.5 20.6H3.5Q.6 20.6 1.9 18Z" fill="${ink}"/><path d="M12 8.8v4.4" stroke="${paper}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.3" fill="${paper}"/></svg>`
 const CHECK_SVG = (ink: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${checkPath}"/></svg>`
 
 function iconName(p: MapPin): string {
   if (p.state === 'done') return 'pin-check'
@@ -773,7 +773,7 @@ export function Map3D({
     if (showArrow && !navMk.current && me) {
       const el = document.createElement('div')
       el.className = 'nav-arrow'
-      el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="2"/><path d="M20 8 29 29 20 24 11 29z" fill="var(--color-ink)"/></svg>'
+      el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="2"/><path d="M18.7 7.6Q20 5.7 21.3 7.6L30.4 28.2Q31.2 30.5 29 29.5L20 25L11 29.5Q8.8 30.5 9.6 28.2Z" fill="var(--color-ink)"/></svg>'
       navMk.current = new maplibregl.Marker({ element: el, anchor: 'center', rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([me.lng, me.lat]).addTo(map)
     }
     if (!showArrow && navMk.current) {

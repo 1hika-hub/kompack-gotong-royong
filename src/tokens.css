@@ -21,15 +21,15 @@
   --theme-coral: #ff6b4a;
   --theme-gps: #1a73e8;
   /* warna kategori misi: kuat untuk penanda peta, lembut untuk ubin ikon */
-  --cat-sampah: #e0820b;
+  --cat-sampah: #a45f1b;
   --cat-sampah-soft: #fff0d9;
-  --cat-got: #1c82c4;
+  --cat-got: #2d7297;
   --cat-got-soft: #e0f0fa;
-  --cat-rusak: #c0503a;
+  --cat-rusak: #ae4e3c;
   --cat-rusak-soft: #fbe7e2;
-  --cat-taman: #2c9a4c;
+  --cat-taman: #347557;
   --cat-taman-soft: #e1f4e6;
-  --cat-bantu: #d4447a;
+  --cat-bantu: #ac466c;
   --cat-bantu-soft: #fce5ee;
   --theme-overlay: rgb(0 0 0 / 0.48);
   --theme-evidence-band: rgb(0 0 0 / 0.82);

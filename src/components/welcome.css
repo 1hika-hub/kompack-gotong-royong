@@ -245,6 +245,7 @@
 /* panggung warga di layar pertama */
 .welcome-companion { overflow-x: clip; }
 .welcome-stage { position: relative; width: 100%; max-width: 210px; margin-inline: auto; }
+.welcome-companion--step-0 .welcome-stage { width: 43%; }
 .welcome-stage .welcome-buddy-button { position: relative; z-index: 1; max-width: none; }
 .welcome-crowd { position: absolute; inset: auto 0 0 0; z-index: 0; transform-origin: 50% 100%; pointer-events: none; }
 .welcome-bubble {

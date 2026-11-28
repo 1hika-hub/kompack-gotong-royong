@@ -14,11 +14,16 @@ function Shape({ ring, active }: { ring: Ring; active: boolean }) {
   const xs = ring.map((p) => p.lng)
   const ys = ring.map((p) => p.lat)
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const s = 40 / Math.max(x1 - x0, y1 - y0)
-  const d = ring.map((p, i) => `${i ? 'L' : 'M'}${((p.lng - x0) * s + 2).toFixed(1)} ${((y1 - p.lat) * s + 2).toFixed(1)}`).join(' ') + 'Z'
+  const extent = Math.max(x1 - x0, y1 - y0)
+  if (!extent) return null
+  const s = 32 / extent
+  const dx = (44 - (x1 - x0) * s) / 2
+  const dy = (44 - (y1 - y0) * s) / 2
+  const d = ring.map((p, i) => `${i ? 'L' : 'M'}${((p.lng - x0) * s + dx).toFixed(1)} ${((y1 - p.lat) * s + dy).toFixed(1)}`).join(' ') + 'Z'
   return (
     <svg viewBox="0 0 44 44" width="44" height="44" className="flex-none" aria-hidden="true">
-      <path d={d} fill={active ? 'var(--color-accent-soft)' : 'var(--color-surface)'} stroke={active ? 'var(--color-ink-3)' : 'var(--color-line)'} strokeWidth="1.6" strokeDasharray="3 2" strokeLinejoin="round" />
+      <rect x="1" y="1" width="42" height="42" rx="11" fill="var(--color-surface)" />
+      <path d={d} fill={active ? 'var(--color-accent-soft)' : 'var(--color-card)'} stroke={active ? 'var(--color-ink)' : 'var(--color-ink-3)'} strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   )
 }

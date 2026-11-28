@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, FlaskConical, LocateFixed, MapPin, MapPinned, Trophy } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, FlaskConical, LocateFixed, MapPin } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { EvidenceCameraArt, MissionMapArt, RewardCupArt } from '../components/PlaybookArt'
 import { AVATAR_COUNT, Avatar, Logo } from '../components/art'
 import { Character, KampungBuddy, type CharacterId } from '../components/KampungBuddy'
 import { Button, toast } from '../components/ui'
@@ -11,9 +12,9 @@ import { useSession, useStore } from '../lib/store'
 import '../components/welcome.css'
 
 const HOW = [
-  { icon: MapPinned, label: 'Pilih misi', bg: 'var(--cat-sampah-soft)', fg: 'var(--cat-sampah)' },
-  { icon: Camera, label: 'Foto kerjamu', bg: 'var(--cat-got-soft)', fg: 'var(--cat-got)' },
-  { icon: Trophy, label: 'Dapat poin', bg: 'var(--cat-taman-soft)', fg: 'var(--cat-taman)' },
+  { icon: MissionMapArt, label: 'Pilih misi', bg: 'var(--cat-sampah-soft)' },
+  { icon: EvidenceCameraArt, label: 'Foto kerjamu', bg: 'var(--cat-got-soft)' },
+  { icon: RewardCupArt, label: 'Dapat poin', bg: 'var(--cat-taman-soft)' },
 ]
 const RULES_VISUAL = [
   { icon: MapPin, label: 'Datang ke lokasi' },
@@ -140,8 +141,8 @@ export function Onboarding() {
                   <ol className="welcome-how" aria-label="Cara bermain">
                     {HOW.map((h, i) => (
                       <motion.li key={h.label} initial={reduced ? false : { opacity: 0, y: 18, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.25 + i * 0.12 }}>
-                        <span className="welcome-how-icon" style={{ background: h.bg, color: h.fg }}>
-                          <h.icon size={30} strokeWidth={2.2} aria-hidden="true" />
+                        <span className="welcome-how-icon" style={{ background: h.bg }}>
+                          <h.icon />
                           <b>{i + 1}</b>
                         </span>
                         <span className="welcome-how-label">{h.label}</span>

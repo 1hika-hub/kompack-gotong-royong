@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { CATS, nextRank, rankOf, rankProgress } from '../lib/catalog'
 import { ME, pointsOf, useSnap, useStore } from '../lib/store'
 import { Coin } from './art'
+import { checkPath } from './missionSymbols'
 import { Character } from './KampungBuddy'
 import { Button, RollingNumber } from './ui'
 import './welcome.css'
@@ -121,8 +122,8 @@ export function Celebration() {
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 380, damping: 17, delay: 0.55 }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.38, delay: 0.78, ease: EASE }} />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <motion.path d={checkPath} initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.38, delay: 0.78, ease: EASE }} />
               </svg>
               {!reduced && (
                 <>
