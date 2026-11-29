@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { Camera as CamIcon, Check, MapPin, RotateCcw, Send, ShieldCheck, X } from 'lucide-react'
+import { Check, MapPin, RotateCcw, Send, ShieldCheck, X } from 'lucide-react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Camera } from '../components/Camera'
 import { Map3D } from '../components/Map3D'
+import { SpotArt } from '../components/SpotArt'
 import { CatTile } from '../components/art'
 import { BuddyTip } from '../components/KampungBuddy'
 import { Button, Segmented, TopBar, toast } from '../components/ui'
@@ -116,8 +117,8 @@ export function Report() {
                 onClick={() => setCam(true)}
                 className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-surface bg-white text-ink-2 transition-colors hover:border-rompi"
               >
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-rompi text-white shadow-float transition-transform group-active:scale-90">
-                  <CamIcon size={26} />
+                <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-[var(--cat-got-soft)] transition-transform group-active:scale-90">
+                  <SpotArt kind="camera" size={46} />
                 </span>
                 <span className="font-semibold text-ink">Foto di tempat</span>
                 <span id="report-camera-help" className="sr-only">Hanya kamera aplikasi, galeri tidak bisa dipakai.</span>

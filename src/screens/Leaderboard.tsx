@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import { TrendingUp } from 'lucide-react'
+import { SpotArt } from '../components/SpotArt'
 import { Avatar } from '../components/art'
 import { RollingNumber, Page, Section, Segmented, TopBar } from '../components/ui'
 import { rankOf } from '../lib/catalog'
@@ -14,11 +15,16 @@ function Shape({ ring, active }: { ring: Ring; active: boolean }) {
   const xs = ring.map((p) => p.lng)
   const ys = ring.map((p) => p.lat)
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const s = 40 / Math.max(x1 - x0, y1 - y0)
-  const d = ring.map((p, i) => `${i ? 'L' : 'M'}${((p.lng - x0) * s + 2).toFixed(1)} ${((y1 - p.lat) * s + 2).toFixed(1)}`).join(' ') + 'Z'
+  const extent = Math.max(x1 - x0, y1 - y0)
+  if (!extent) return null
+  const s = 32 / extent
+  const dx = (44 - (x1 - x0) * s) / 2
+  const dy = (44 - (y1 - y0) * s) / 2
+  const d = ring.map((p, i) => `${i ? 'L' : 'M'}${((p.lng - x0) * s + dx).toFixed(1)} ${((y1 - p.lat) * s + dy).toFixed(1)}`).join(' ') + 'Z'
   return (
     <svg viewBox="0 0 44 44" width="44" height="44" className="flex-none" aria-hidden="true">
-      <path d={d} fill={active ? 'var(--color-accent-soft)' : 'var(--color-surface)'} stroke={active ? 'var(--color-ink-3)' : 'var(--color-line)'} strokeWidth="1.6" strokeDasharray="3 2" strokeLinejoin="round" />
+      <rect x="1" y="1" width="42" height="42" rx="11" fill="var(--color-surface)" />
+      <path d={d} fill={active ? 'var(--color-accent-soft)' : 'var(--color-card)'} stroke={active ? 'var(--color-ink)' : 'var(--color-ink-3)'} strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -36,7 +42,7 @@ function Podium({ rows, meId }: { rows: Row[]; meId?: string }) {
       {order.map((r, i) => (
         <div key={r.person.id} className={`podium-col ${r.person.id === meId ? 'is-me' : ''}`}>
           <motion.div className="podium-face" initial={{ y: 30, opacity: 0, scale: 0.6 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.35 + [1, 0, 2][i] * 0.15 }}>
-            {i === 1 && <span className="podium-crown" aria-hidden="true">👑</span>}
+            {i === 1 && <span className="podium-crown" aria-hidden="true"><SpotArt kind="crown" size={29} /></span>}
             <Avatar index={r.person.avatar} size={i === 1 ? 68 : 56} />
           </motion.div>
           <p className="podium-name">{r.person.id === meId ? 'Kamu' : r.person.name}</p>
@@ -114,7 +120,7 @@ export function Leaderboard() {
                   <p className="font-semibold">dari {rows.length}</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.9rem] text-white/80">
                     <TrendingUp size={15} className="flex-none text-inverse" />
-                    {ahead ? <>+{ahead.points - mine.points + 1} salip <Avatar index={ahead.person.avatar} size={22} /> {ahead.person.name}</> : 'Juara! 👑'}
+                    {ahead ? <>+{ahead.points - mine.points + 1} salip <Avatar index={ahead.person.avatar} size={22} /> {ahead.person.name}</> : <span className="inline-flex items-center gap-1">Juara! <SpotArt kind="crown" size={18} /></span>}
                   </p>
                 </div>
               </motion.div>
@@ -164,7 +170,7 @@ export function Leaderboard() {
             <div className="reflect-stripes overflow-hidden rounded-[22px] p-[3px]" style={{ animation: 'kp-sweep 6s linear infinite' }}>
               <div className="rounded-[19px] bg-white p-4">
                 <p className="flex items-center gap-3">
-                  <span className="text-[2.2rem] leading-none" aria-hidden="true">🏆</span>
+                  <SpotArt kind="trophy" size={42} />
                   <span>
                     <span className="meta-label block">Juara {group?.rw} bulan ini</span>
                     <span className="font-display text-[1.5rem] font-bold leading-tight">Rp500.000</span>

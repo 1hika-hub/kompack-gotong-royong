@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ClipboardCheck, Map, MessagesSquare, Plus, Trophy, UserRound, type LucideIcon } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { NavArt, type NavKind } from './NavArt'
 import { useChrome } from '../lib/chrome'
 import { useIsRT, useMe, useMyGroup, useStore } from '../lib/store'
 import { Avatar, Logo } from './art'
@@ -9,7 +10,7 @@ import { Avatar, Logo } from './art'
 interface Item {
   to: string
   label: string
-  icon: LucideIcon
+  icon: NavKind
   badge?: number
   end?: boolean
 }
@@ -23,10 +24,10 @@ function useItems(): { items: Item[]; action: { to: string; label: string } } {
     const waiting = subs.filter((s) => s.status === 'pending').length + posts.filter((p) => p.status === 'menunggu').length
     return {
       items: [
-        { to: '/', label: 'Peta', icon: Map, end: true },
-        { to: '/grup', label: 'Pos', icon: MessagesSquare },
-        { to: '/rt/periksa', label: 'Periksa', icon: ClipboardCheck, badge: waiting },
-        { to: '/aku', label: 'Aku', icon: UserRound },
+        { to: '/', label: 'Peta', icon: 'peta', end: true },
+        { to: '/grup', label: 'Pos', icon: 'pos' },
+        { to: '/rt/periksa', label: 'Periksa', icon: 'periksa', badge: waiting },
+        { to: '/aku', label: 'Aku', icon: 'aku' },
       ],
       action: { to: '/rt/misi-baru', label: 'Misi' },
     }
@@ -34,10 +35,10 @@ function useItems(): { items: Item[]; action: { to: string; label: string } } {
   const todo = subs.filter((s) => s.userId === me?.id && (s.status === 'checked_in' || s.status === 'rejected')).length
   return {
     items: [
-      { to: '/', label: 'Peta', icon: Map, end: true },
-      { to: '/grup', label: 'Pos', icon: MessagesSquare },
-      { to: '/peringkat', label: 'Klasemen', icon: Trophy },
-      { to: '/aku', label: 'Aku', icon: UserRound, badge: todo },
+      { to: '/', label: 'Peta', icon: 'peta', end: true },
+      { to: '/grup', label: 'Pos', icon: 'pos' },
+      { to: '/peringkat', label: 'Klasemen', icon: 'klasemen' },
+      { to: '/aku', label: 'Aku', icon: 'aku', badge: todo },
     ],
     action: { to: '/lapor', label: 'Lapor' },
   }
@@ -65,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <motion.span layoutId="tab-ind" className="absolute top-1.5 h-8 w-11 rounded-xl bg-surface" transition={{ duration: 0.18 }} />
           )}
           <span className="relative">
-            <it.icon size={21} strokeWidth={isActive ? 2.2 : 1.7} className={isActive ? 'text-ink' : 'text-ink-3'} />
+            <NavArt kind={it.icon} active={isActive} className={isActive ? 'text-ink' : 'text-ink-3'} />
             {!!it.badge && (
               <span className="mono tnum absolute -right-2.5 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rompi px-1 text-[0.8rem] font-semibold leading-none text-white ring-2 ring-white">
                 {it.badge}
@@ -103,7 +104,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {({ isActive }) => (
                 <>
                   {isActive && <motion.span layoutId="rail-ind" className="absolute inset-0 rounded-2xl bg-ink" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
-                  <it.icon size={21} strokeWidth={isActive ? 2.4 : 1.9} className={`relative ${isActive ? 'text-inverse' : 'text-ink-3'}`} />
+                  <NavArt kind={it.icon} active={isActive} className={`relative ${isActive ? 'text-inverse' : 'text-ink-3'}`} />
                   <span className={`relative flex-1 ${isActive ? 'text-inverse' : 'text-ink-2'}`}>{it.label}</span>
                   {!!it.badge && (
                     <span className={`tnum relative grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[0.8rem] font-semibold ${isActive ? 'bg-inverse text-ink' : 'bg-surface text-ink'}`}>{it.badge}</span>

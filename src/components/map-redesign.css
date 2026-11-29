@@ -20,6 +20,8 @@
 .map-desktop-avatar { display: flex; justify-content: flex-end; }
 .map-category-strip { pointer-events: auto; display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; scroll-snap-type: x proximity; }
 .map-category-chip { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: 24px; background: var(--color-card); color: var(--color-ink); font-size: 14px; font-weight: 600; white-space: nowrap; scroll-snap-align: start; }
+.map-chip-symbol { display: grid; place-items: center; width: 22px; height: 22px; margin-inline: -4px 6px; border-radius: 50%; }
+.map-category-chip[aria-pressed='true'] .map-chip-symbol { box-shadow: 0 0 0 1px var(--color-inverse); }
 .map-category-chip[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-inverse); }
 .map-category-chip:hover:not([aria-pressed='true']) { background: var(--color-surface); }
 .map-category-chip:active { transform: translateY(1px); }

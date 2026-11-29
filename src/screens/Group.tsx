@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { ArrowRight, BellRing, Check, Eye, Lock, MapPin, Megaphone, Users } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar, CatTile } from '../components/art'
+import { SpotArt } from '../components/SpotArt'
 import { TapCharacter } from '../components/KampungBuddy'
 import { Button, Empty, Page, Points, Section, Segmented, Sheet, TopBar, toast } from '../components/ui'
 import { CATS } from '../lib/catalog'
@@ -13,12 +14,12 @@ import type { Group as GroupT, Person, Post, Misi } from '../lib/types'
 /* Pos Ronda — papan kasus RT. Bukan ruang obrolan: warga merespons dengan aksi
    (jadi saksi, gabung regu, sanggup bawa alat), dan hanya pengurus yang memukul kentongan. */
 
-const TOOLS: { key: string; label: string; emoji: string }[] = [
-  { key: 'karung', label: 'Karung', emoji: '🧺' },
-  { key: 'sapu', label: 'Sapu', emoji: '🧹' },
-  { key: 'cangkul', label: 'Cangkul', emoji: '⛏️' },
-  { key: 'sarung', label: 'Sarung tangan', emoji: '🧤' },
-]
+const TOOLS = [
+  { key: 'karung', label: 'Karung' },
+  { key: 'sapu', label: 'Sapu' },
+  { key: 'cangkul', label: 'Cangkul' },
+  { key: 'sarung', label: 'Sarung tangan' },
+] as const
 
 const CALLS = [
   { label: 'Kerja bakti', text: 'Kerja bakti hari ini jam 16.00. Kumpul di pos ronda ya.' },
@@ -249,7 +250,7 @@ export function Group() {
                                   aria-label={`${t.label}${ids.length ? `, dibawa ${who(ids).map((x) => (x.id === me?.id ? 'kamu' : x.name)).join(', ')}` : ''}`}
                                   className={`tool-chip ${ids.length && !on ? 'is-taken' : ''}`}
                                 >
-                                  <span className="text-[1.25rem] leading-none" aria-hidden="true">{t.emoji}</span>
+                                  <SpotArt kind={t.key} size={24} />
                                   <span>{t.label}</span>
                                   {ids.length > 0 && <Faces people={who(ids)} max={2} />}
                                 </button>

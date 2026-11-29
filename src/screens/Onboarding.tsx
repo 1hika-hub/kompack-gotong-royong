@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, FlaskConical, LocateFixed, MapPin, MapPinned, Trophy } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, FlaskConical, LocateFixed, MapPin } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { SpotArt } from '../components/SpotArt'
 import { AVATAR_COUNT, Avatar, Logo } from '../components/art'
 import { Character, KampungBuddy, type CharacterId } from '../components/KampungBuddy'
 import { Button, toast } from '../components/ui'
@@ -11,10 +12,10 @@ import { useSession, useStore } from '../lib/store'
 import '../components/welcome.css'
 
 const HOW = [
-  { icon: MapPinned, label: 'Pilih misi', bg: 'var(--cat-sampah-soft)', fg: 'var(--cat-sampah)' },
-  { icon: Camera, label: 'Foto kerjamu', bg: 'var(--cat-got-soft)', fg: 'var(--cat-got)' },
-  { icon: Trophy, label: 'Dapat poin', bg: 'var(--cat-taman-soft)', fg: 'var(--cat-taman)' },
-]
+  { icon: 'map', label: 'Pilih misi', bg: 'var(--cat-taman-soft)' },
+  { icon: 'camera', label: 'Foto kerjamu', bg: 'var(--cat-got-soft)' },
+  { icon: 'points', label: 'Dapat poin', bg: 'var(--cat-sampah-soft)' },
+] as const
 const RULES_VISUAL = [
   { icon: MapPin, label: 'Datang ke lokasi' },
   { icon: Camera, label: 'Foto di tempat' },
@@ -22,10 +23,10 @@ const RULES_VISUAL = [
 ]
 /** warga yang ikut menyambut di layar pertama */
 const CROWD: { who: CharacterId; x: number; s: number; d: number }[] = [
-  { who: 'resik', x: -86, s: 0.58, d: 0.15 },
-  { who: 'asih', x: -50, s: 0.66, d: 0.3 },
-  { who: 'tunas', x: 50, s: 0.66, d: 0.45 },
-  { who: 'rt', x: 86, s: 0.58, d: 0.6 },
+  { who: 'resik', x: -111, s: 0.54, d: 0.15 },
+  { who: 'asih', x: -66, s: 0.62, d: 0.3 },
+  { who: 'tunas', x: 66, s: 0.62, d: 0.45 },
+  { who: 'rt', x: 111, s: 0.54, d: 0.6 },
 ]
 const FAIR_PLAY = [
   'Check-in dicek GPS; aplikasi pemalsu lokasi terdeteksi dan ditolak.',
@@ -140,8 +141,8 @@ export function Onboarding() {
                   <ol className="welcome-how" aria-label="Cara bermain">
                     {HOW.map((h, i) => (
                       <motion.li key={h.label} initial={reduced ? false : { opacity: 0, y: 18, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.25 + i * 0.12 }}>
-                        <span className="welcome-how-icon" style={{ background: h.bg, color: h.fg }}>
-                          <h.icon size={30} strokeWidth={2.2} aria-hidden="true" />
+                        <span className="welcome-how-icon" style={{ background: h.bg }}>
+                          <SpotArt kind={h.icon} size={48} />
                           <b>{i + 1}</b>
                         </span>
                         <span className="welcome-how-label">{h.label}</span>
