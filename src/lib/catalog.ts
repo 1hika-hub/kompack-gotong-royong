@@ -119,7 +119,7 @@ export function rankProgress(points: number): number {
   return Math.min(1, Math.max(0, (points - cur.min) / (nxt.min - cur.min)))
 }
 
-export const REWARDS: Reward[] = [
+export const REWARDS = [
   { id: 'esteh', emoji: '🧋', title: 'Es teh jumbo', desc: 'Tunjukkan kode ke Bu Tini.', partner: 'Warung Bu Tini', cost: 60 },
   { id: 'print', emoji: '🖨️', title: 'Print 20 lembar', desc: 'Pas buat tugas sekolah atau kuliah.', partner: 'Fotokopi Barokah', cost: 90 },
   { id: 'cukur', emoji: '💈', title: 'Potong rambut −50%', desc: 'Sekali pakai, semua model.', partner: 'Pangkas Mas Agus', cost: 150 },
@@ -130,7 +130,7 @@ export const REWARDS: Reward[] = [
     partner: 'Pengurus RT',
     cost: 200,
   },
-]
+] as const satisfies readonly Reward[]
 
 export const COMMUNITY = {
   kampung: 'Kampung Sukamaju',

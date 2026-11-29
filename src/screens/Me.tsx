@@ -1,9 +1,10 @@
 import { useLive } from '../lib/live'
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeftRight, Check, ChevronRight, Flame, FlaskConical, MapPinned, RotateCcw, Ticket } from 'lucide-react'
+import { ArrowLeftRight, Check, ChevronRight, Flame, FlaskConical, MapPinned, RotateCcw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Avatar, CatTile, Coin } from '../components/art'
+import { SpotArt } from '../components/SpotArt'
 import { CHARACTERS, TapCharacter, type CharacterId } from '../components/KampungBuddy'
 import { Bar, Button, RollingNumber, Note, Page, Section, Sheet, TopBar, toast } from '../components/ui'
 import { COMMUNITY, REWARDS, nextRank, rankOf, rankProgress } from '../lib/catalog'
@@ -99,7 +100,7 @@ export function Me() {
                 <div>
                   <p className="meta-label">Total poin</p>
                   <p className="font-display wd-wide flex items-center gap-1.5 text-[2.4rem] font-bold leading-none">
-                    <RollingNumber value={pts.total} />
+                    <SpotArt kind="points" size={32} /><RollingNumber value={pts.total} />
                   </p>
                 </div>
                 <p className="pb-1 text-right text-[0.86rem] text-ink-2">
@@ -195,14 +196,14 @@ export function Me() {
               <div className="panel overflow-hidden">
                 <div className="bg-plang p-4 text-white">
                   <p className="flex items-center gap-3">
-                    <span className="text-[2.2rem] leading-none" aria-hidden="true">🎬🌽</span>
+                    <SpotArt kind="nobar" size={42} />
                     <span>
                       <span className="mono block text-[0.8rem] text-white/70">Hadiah bersama {group?.name}</span>
                       <span className="font-display block text-[1.3rem] font-bold leading-tight">{COMMUNITY.goalTitle}</span>
                     </span>
                   </p>
                   <div className="mt-3">
-                    <Bar value={Math.min(1, team / COMMUNITY.goalTarget)} height={10} />
+                    <Bar value={Math.min(1, team / COMMUNITY.goalTarget)} height={10} className="community-reward-progress" />
                   </div>
                   <p className="mono mt-1.5 text-[0.8rem]">
                     {team.toLocaleString('id-ID')} / {COMMUNITY.goalTarget.toLocaleString('id-ID')} poin
@@ -214,7 +215,7 @@ export function Me() {
                     return (
                       <li key={r.id} className="flex items-center gap-3 p-3.5">
                         <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-paper text-[1.6rem]" aria-hidden="true">
-                          {r.emoji ?? <Ticket size={18} className="text-ink-2" />}
+                          <SpotArt kind={r.id} size={36} />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{r.title}</span>

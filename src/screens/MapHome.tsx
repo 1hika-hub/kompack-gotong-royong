@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Clock3, Compass, Eye, Flame, Search, X, MapPin 
 import type { Map as MLMap } from 'maplibre-gl'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Map3D, type MapPin, type Neighbor } from '../components/Map3D'
-import { Avatar, CatTile, Coin } from '../components/art'
+import { Avatar, CatIcon, CatTile, Coin } from '../components/art'
 import { Button, Points, RollingNumber, Segmented, toast, useIsWide } from '../components/ui'
 import { CATS } from '../lib/catalog'
 import { DEFAULT_HOME, distM, fmtDist, ringCenter } from '../lib/geo'
@@ -393,7 +393,14 @@ export function MapHome() {
   const categoryControl = (
     <div className="map-category-strip no-scrollbar" role="group" aria-label="Kategori di peta">
       <button type="button" className="map-category-chip" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>Semua</button>
-      {Object.values(CATS).map((cat) => <button type="button" key={cat.id} className="map-category-chip" aria-pressed={category === cat.id} onClick={() => setCategory(cat.id)}>{cat.label}</button>)}
+      {Object.values(CATS).map((cat) => (
+        <button type="button" key={cat.id} className="map-category-chip" aria-pressed={category === cat.id} onClick={() => setCategory(cat.id)}>
+          <span className="map-chip-symbol" style={{ background: cat.color }}>
+            <CatIcon cat={cat.id} size={14} stroke="var(--color-card)" fill={cat.color} />
+          </span>
+          {cat.label}
+        </button>
+      ))}
     </div>
   )
 

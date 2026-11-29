@@ -3,7 +3,7 @@ import type { Category } from '../lib/types'
 import { CATS } from '../lib/catalog'
 import kompiMark from '../assets/kompi-mark.svg'
 import { avatarSvg } from './avatars'
-import { catIconSvg } from './missionSymbols'
+import { catIconSvg, serviceIconSvg } from './missionSymbols'
 
 export { AVATAR_COUNT, avatarSvg } from './avatars'
 export { catIconSvg } from './missionSymbols'
@@ -36,7 +36,11 @@ export function CatTile({ cat, size = 44, muted, className = '' }: { cat: Catego
         color: muted ? 'var(--color-ink-3)' : CATS[cat].color,
       }}
     >
-      <CatIcon cat={cat} size={size * 0.56} stroke="currentColor" fill={muted ? 'var(--color-surface)' : CATS[cat].soft} />
+      {muted || size < 30 ? (
+        <CatIcon cat={cat} size={size * 0.62} stroke="currentColor" fill={muted ? 'var(--color-surface)' : CATS[cat].soft} />
+      ) : (
+        <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: serviceIconSvg(cat, size * 0.8) }} />
+      )}
     </span>
   )
 }
@@ -89,9 +93,10 @@ export function Logo({ size = 28, light, className = '', mark = true }: { size?:
 export function Coin({ size = 16, className = '' }: { size?: number; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className={`flex-none ${className}`} aria-hidden="true">
-      <path d="M12 1.4L18.9 3.8L22.5 10.1L21.2 17.3L15.7 22.2H8.2L2.7 17.3L1.5 10.1L5.1 3.8Z" fill="var(--color-rompi)" />
-      <path d="M7.4 5.6A8 8 0 0 0 4.9 15.5M16.7 18.4Q19.6 16.5 19.9 12.8" stroke="var(--color-inverse)" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity=".8" />
-      <path d="M8.8 7.3H11.2V11.2L14.4 7.3H17.2L13.3 12L17.1 17H14.1L11.2 13V17H8.8Z" fill="var(--color-inverse)" />
+      <ellipse cx="12.7" cy="13" rx="10.5" ry="10.3" fill="var(--cat-sampah)" />
+      <circle cx="11.8" cy="11.4" r="10.1" fill="var(--art-mango)" />
+      <circle cx="11.8" cy="11.4" r="7.4" fill="var(--art-lemon)" />
+      <path d="M7.8 6.7L10.2 6.3L10.9 10.4L13.7 5.8L16.8 5.3L13.3 11L17.7 15.2L14.5 15.8L11.5 12.8L12 16.3L9.4 16.7Z" fill="var(--cat-sampah)" />
     </svg>
   )
 }

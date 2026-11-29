@@ -158,7 +158,7 @@ export function QuestEditor() {
                   className={`chip !py-2 ${cat === c.id ? 'is-on' : ''}`}
                 >
                   <span className="grid h-5 w-5 place-items-center rounded-md" style={{ background: c.color }}>
-                    <CatIcon cat={c.id} size={14} />
+                    <CatIcon cat={c.id} size={14} stroke="var(--color-card)" fill={c.color} />
                   </span>
                   {c.label}
                 </button>

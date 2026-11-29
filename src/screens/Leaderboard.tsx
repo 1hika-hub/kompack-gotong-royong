@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import { TrendingUp } from 'lucide-react'
+import { SpotArt } from '../components/SpotArt'
 import { Avatar } from '../components/art'
 import { RollingNumber, Page, Section, Segmented, TopBar } from '../components/ui'
 import { rankOf } from '../lib/catalog'
@@ -41,7 +42,7 @@ function Podium({ rows, meId }: { rows: Row[]; meId?: string }) {
       {order.map((r, i) => (
         <div key={r.person.id} className={`podium-col ${r.person.id === meId ? 'is-me' : ''}`}>
           <motion.div className="podium-face" initial={{ y: 30, opacity: 0, scale: 0.6 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.35 + [1, 0, 2][i] * 0.15 }}>
-            {i === 1 && <span className="podium-crown" aria-hidden="true">👑</span>}
+            {i === 1 && <span className="podium-crown" aria-hidden="true"><SpotArt kind="crown" size={29} /></span>}
             <Avatar index={r.person.avatar} size={i === 1 ? 68 : 56} />
           </motion.div>
           <p className="podium-name">{r.person.id === meId ? 'Kamu' : r.person.name}</p>
@@ -119,7 +120,7 @@ export function Leaderboard() {
                   <p className="font-semibold">dari {rows.length}</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-[0.9rem] text-white/80">
                     <TrendingUp size={15} className="flex-none text-inverse" />
-                    {ahead ? <>+{ahead.points - mine.points + 1} salip <Avatar index={ahead.person.avatar} size={22} /> {ahead.person.name}</> : 'Juara! 👑'}
+                    {ahead ? <>+{ahead.points - mine.points + 1} salip <Avatar index={ahead.person.avatar} size={22} /> {ahead.person.name}</> : <span className="inline-flex items-center gap-1">Juara! <SpotArt kind="crown" size={18} /></span>}
                   </p>
                 </div>
               </motion.div>
@@ -169,7 +170,7 @@ export function Leaderboard() {
             <div className="reflect-stripes overflow-hidden rounded-[22px] p-[3px]" style={{ animation: 'kp-sweep 6s linear infinite' }}>
               <div className="rounded-[19px] bg-white p-4">
                 <p className="flex items-center gap-3">
-                  <span className="text-[2.2rem] leading-none" aria-hidden="true">🏆</span>
+                  <SpotArt kind="trophy" size={42} />
                   <span>
                     <span className="meta-label block">Juara {group?.rw} bulan ini</span>
                     <span className="font-display text-[1.5rem] font-bold leading-tight">Rp500.000</span>

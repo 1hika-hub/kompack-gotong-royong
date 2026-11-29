@@ -439,8 +439,8 @@ const rt: Rig = {
       shape('M67 41Q99 33 135 35L137 42Q102 39 66 49Z', '#4a5356'),
   },
   eyes: castEyes.rt,
-  glasses: line('M68 63L72 64M89 63Q91 61 95 63M116 61L132 54', '#71604b', 1.8) +
-    '<path d="M71 61L89 60L88 68Q86 73 80 73Q74 73 73 69Z M94 59L117 57L115 65Q114 72 106 72Q98 73 96 68Z" fill="none" stroke="#675846" stroke-width="1.55" stroke-linejoin="round"/>',
+  glasses: line('M68 67L72 68M89 68Q92 65 95 67M116 65L132 54', '#71604b', 1.8) +
+    '<path d="M71 65L72.8 71.5Q74 77 80 77Q86 77 88 71L89.3 64.5 M94 63.5L96 71Q98 76 105.5 75.5Q114 75 116 68L117.5 62" fill="none" stroke="#675846" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
   nose: shape('M92 65Q93 72 88 77Q86 79 88 81Q92 82 96 79Q93 84 87 84Q82 83 84 79Q90 71 92 65Z', '#a06d51'),
   over: line('M107 84Q110 85 111 87M80 89L79 92', '#a57256', 1.35),
   mouth: {

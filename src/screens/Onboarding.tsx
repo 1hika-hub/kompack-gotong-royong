@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, BadgeCheck, Camera, Check, ChevronRight, FlaskConical, LocateFixed, MapPin } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { EvidenceCameraArt, MissionMapArt, RewardCupArt } from '../components/PlaybookArt'
+import { SpotArt } from '../components/SpotArt'
 import { AVATAR_COUNT, Avatar, Logo } from '../components/art'
 import { Character, KampungBuddy, type CharacterId } from '../components/KampungBuddy'
 import { Button, toast } from '../components/ui'
@@ -12,10 +12,10 @@ import { useSession, useStore } from '../lib/store'
 import '../components/welcome.css'
 
 const HOW = [
-  { icon: MissionMapArt, label: 'Pilih misi', bg: 'var(--cat-sampah-soft)' },
-  { icon: EvidenceCameraArt, label: 'Foto kerjamu', bg: 'var(--cat-got-soft)' },
-  { icon: RewardCupArt, label: 'Dapat poin', bg: 'var(--cat-taman-soft)' },
-]
+  { icon: 'map', label: 'Pilih misi', bg: 'var(--cat-taman-soft)' },
+  { icon: 'camera', label: 'Foto kerjamu', bg: 'var(--cat-got-soft)' },
+  { icon: 'points', label: 'Dapat poin', bg: 'var(--cat-sampah-soft)' },
+] as const
 const RULES_VISUAL = [
   { icon: MapPin, label: 'Datang ke lokasi' },
   { icon: Camera, label: 'Foto di tempat' },
@@ -142,7 +142,7 @@ export function Onboarding() {
                     {HOW.map((h, i) => (
                       <motion.li key={h.label} initial={reduced ? false : { opacity: 0, y: 18, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.25 + i * 0.12 }}>
                         <span className="welcome-how-icon" style={{ background: h.bg }}>
-                          <h.icon />
+                          <SpotArt kind={h.icon} size={48} />
                           <b>{i + 1}</b>
                         </span>
                         <span className="welcome-how-label">{h.label}</span>

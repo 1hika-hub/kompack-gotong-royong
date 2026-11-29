@@ -10,7 +10,7 @@ Tampilan bawaan hitam-putih dengan Public Sans; aksen Kampung (hijau) / Laut (bi
 
 **Warga Kompack!**: keluarga karakter bergaya bersih dan datar. **Kompi**, kucing oren kampung, adalah maskot utama di logo, ikon, splash, dan pendaftaran. Pemeran pendukung: **Resik** (topi terbalik, rompi oranye, sapu: kebersihan), **Bu Asih** (hijab, rantang: bantuan), **Mbah Tunas** (caping, gembor: taman), **Pak RT** (peci, kacamata, papan catatan), dan **Mang Jaga** (sarung, senter: khusus ronda malam). Mata mereka mengikuti jari atau kursor, mulutnya bergerak saat memberi saran, dan tiap ketukan memunculkan reaksi berbeda. Tampilan dibuat lebih visual: angka jadi ubin ikon, langkah memakai ikon, ada podium juara, dan alat kerja bakti ditampilkan sebagai emoji.
 
-[Lihat gerakan keenam karakter](docs/warga-bergerak.gif) · [Lihat ilustrasi karakter, avatar, dan simbol misi](docs/warga-kompack.png)
+[Lihat gerakan keenam karakter](docs/warga-bergerak.gif) · [Lihat ilustrasi karakter, avatar, dan simbol misi](docs/warga-kompack.png) · [Lihat ikon aplikasi dan hadiah](docs/ilustrasi-aplikasi.png)
 
 **Pekan beruntun & target pekanan:** dihitung hanya dari aksi yang sudah diterima Ketua RT, jadi tidak bisa dipancing sendiri. Tampil di chip poin peta dan halaman **Aku**. Peta pada tangkapan layar memuat data © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright) melalui [OpenFreeMap](https://openfreemap.org/).
 
