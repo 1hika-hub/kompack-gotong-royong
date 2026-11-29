@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { performances } from './castMotion'
 import { motion, useReducedMotion, useSpring } from 'motion/react'
 import {
@@ -6,13 +6,8 @@ import {
   INK,
   MOUTH,
   RIGS,
-  browsSvg,
   characterSvg,
-  eyeWhite,
-  happyEyes,
-  lidsSvg,
   openMouthSvg,
-  pupils,
   shadowSvg,
   smileSvg,
   type CharacterId,
@@ -53,7 +48,7 @@ const onPointer = (e: PointerEvent) => {
 }
 
 function useLook(ref: RefObject<SVGGElement | null>, r: Rig, active: boolean, fixed: { x: number; y: number } | null) {
-  const max = Math.max(1.8, Math.min(r.eyes.l.w, r.eyes.r.w) - r.eyes.pupil - 0.8)
+  const max = r.eyes.travel
   const x = useSpring(0, { stiffness: 260, damping: 22 })
   const y = useSpring(0, { stiffness: 260, damping: 22 })
   useEffect(() => {
@@ -73,8 +68,8 @@ function useLook(ref: RefObject<SVGGElement | null>, r: Rig, active: boolean, fi
       const matrix = el.getScreenCTM()
       if (!matrix || matrix.a * matrix.d === matrix.b * matrix.c) return
       const target = new DOMPoint(pointer.x, pointer.y).matrixTransform(matrix.inverse())
-      const dx = target.x - (r.eyes.l.x + r.eyes.r.x) / 2
-      const dy = target.y - (r.eyes.l.y + r.eyes.r.y) / 2
+      const dx = target.x - r.eyes.x
+      const dy = target.y - r.eyes.y
       const d = Math.hypot(dx, dy) || 1
       const k = Math.min(1, d * Math.hypot(matrix.a, matrix.b) / 160)
       x.set((dx / d) * k * max)
@@ -112,6 +107,7 @@ function useLook(ref: RefObject<SVGGElement | null>, r: Rig, active: boolean, fi
 export function Character({ who = 'kompi', mood: requestedMood = 'idle', className = '', look = true }: { who?: CharacterId; mood?: BuddyMood; className?: string; look?: boolean }) {
   const reduced = useReducedMotion()
   const still = !!reduced
+  const eyeClip = useId()
   const r = RIGS[who]
   const performance = performances[who]
   const faceRef = useRef<SVGGElement>(null)
@@ -178,6 +174,7 @@ export function Character({ who = 'kompi', mood: requestedMood = 'idle', classNa
 
   return (
     <motion.svg data-mood={mood} style={{ '--cast-period': `${performance.period}s` } as CSSProperties} viewBox="0 0 200 240" className={`kampung-buddy character character--${who} ${className}`} aria-hidden="true" overflow="visible">
+      <defs><clipPath id={eyeClip}><path d={r.eyes.opening} /></clipPath></defs>
       <Pivot x={100} y={230} animate={still ? {} : mood === 'celebrate' ? { scale: [1, 0.55, 1, 0.72, 1, 1] } : mood === 'ready' ? { scale: [1, 0.75, 1] } : { scale: 1 }} transition={bodyT}>
         <Part html={shadowSvg} />
       </Pivot>
@@ -191,7 +188,7 @@ export function Character({ who = 'kompi', mood: requestedMood = 'idle', classNa
             ? <Pivot x={r.backPivot.x} y={r.backPivot.y} animate={{ rotate: still ? 0 : [0, 8, -7, -3, 0] }} transition={loop}><Part html={r.back} /></Pivot>
             : <Part html={r.back} />)}
           <Part html={r.legs} />
-          {arm(r.armL, 'L')}
+          {!r.leftArmInFront && arm(r.armL, 'L')}
           {!r.rightArmInFront && arm(r.armR, 'R')}
           {r.neck && <Part html={r.neck} />}
           {r.body && <Part html={r.body} />}
@@ -200,21 +197,19 @@ export function Character({ who = 'kompi', mood: requestedMood = 'idle', classNa
               {r.head.back && <Part html={r.head.back} />}
               <Part html={r.head.base} />
               {happy ? (
-                <Part html={happyEyes(r)} />
+                <Part html={r.eyes.closed} />
               ) : (
-                <Pivot x={100} y={r.eyes.l.y} animate={still ? {} : { scaleY: [1, 1, 0.08, 1, 1] }} transition={{ duration: performance.period + 1.2, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}>
-                  <Part html={eyeWhite(r)} />
-                  <motion.g style={{ x: eyes.x, y: eyes.y }}>
-                    <Part html={pupils(r)} />
-                  </motion.g>
-                  {r.eyes.lid && <Part html={lidsSvg(r)} />}
+                <Pivot x={r.eyes.x} y={r.eyes.y} animate={still ? {} : { scaleY: [1, 1, 0.08, 1, 1] }} transition={{ duration: performance.period + 1.2, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}>
+                  <path d={r.eyes.opening} fill={r.eyes.fill} />
+                  <g clipPath={`url(#${eyeClip})`}>
+                    <motion.g style={{ x: eyes.x, y: eyes.y }}><Part html={r.eyes.gaze} /></motion.g>
+                  </g>
+                  <Part html={r.eyes.lids} />
                 </Pivot>
               )}
-              {r.brows && (
-                <motion.g animate={{ y: browUp ? -4 : mood === 'thinking' ? -2 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
-                  <Part html={browsSvg(r)} />
-                </motion.g>
-              )}
+              <motion.g animate={{ y: browUp ? -2 : mood === 'thinking' ? -1 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16 }}>
+                <Part html={r.eyes.brows} />
+              </motion.g>
               {r.nose && <Part html={r.nose} />}
               {talking && !still ? (
                 <Pivot x={r.mouth.x} y={r.mouth.y - 2} animate={{ scaleY: [0.25, 1, 0.35, 0.9, 0.3, 1, 0.25] }} transition={{ duration: 1.6, ease: 'easeInOut' }}>
@@ -242,6 +237,7 @@ export function Character({ who = 'kompi', mood: requestedMood = 'idle', classNa
               )}
             </g>
           </Pivot>
+          {r.leftArmInFront && arm(r.armL, 'L')}
           {r.rightArmInFront && arm(r.armR, 'R')}
         </Pivot>
         </g>
